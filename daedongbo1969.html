@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1969 나주나씨대동보</title>
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#2a2622;--sub:#6b6259;--line:#d9d1c4;--accent:#5b4a8b;--link:rgba(91,74,139,.18);--linkb:rgba(91,74,139,.55);--page:#e9e4d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--panel:#24221f;--ink:#ece6dc;--sub:#a99f92;--line:#3a3631;--accent:#b7a6f0;--link:rgba(183,166,240,.2);--linkb:rgba(183,166,240,.6);--page:#111}}
+:root[data-theme="dark"]{--bg:#1b1a18;--panel:#24221f;--ink:#ece6dc;--sub:#a99f92;--line:#3a3631;--accent:#b7a6f0;--link:rgba(183,166,240,.2);--linkb:rgba(183,166,240,.6);--page:#111}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;word-break:keep-all;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;overflow:hidden}
+header,footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);border-bottom:0;justify-content:space-between;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+header .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:active{transform:translateY(1px)}
+.nav{min-width:92px;font-weight:700}
+#where{font-weight:700;background:none;border:0;font-size:16px;padding:6px}
+#stage{flex:1;position:relative;overflow:auto;background:var(--page);touch-action:pan-x pan-y pinch-zoom}
+#spread{display:flex;flex-direction:row-reverse;justify-content:center;align-items:flex-start;min-height:100%;margin:0 auto}
+.pg{position:relative;flex:none}
+.pg img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.pg .lab{position:absolute;left:6px;top:6px;font-size:12px;background:var(--panel);color:var(--sub);border-radius:6px;padding:2px 6px;opacity:.85}
+.pg .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:15px;text-align:center;padding:20px}
+.ln{position:absolute;border:2px solid var(--linkb);background:var(--link);border-radius:6px;padding:0;cursor:pointer}
+#cover{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;display:none}
+#cover .in{max-width:640px;margin:0 auto;padding:24px 16px 40px}
+#cover h1{font-size:24px;margin:8px 0 4px}
+#cover .h{font-family:"Noto Serif KR","Batang",serif;font-size:30px;letter-spacing:.08em;margin:0 0 14px;color:var(--accent)}
+#cover p{line-height:1.75;font-size:16px;margin:8px 0}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;margin:16px 0}
+.vols{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.vols button{padding:14px 8px;text-align:center;line-height:1.4}
+.vols b{display:block;font-size:18px}
+.vols small{color:var(--sub)}
+a{color:var(--accent)}
+.src{font-size:14px;color:var(--sub)}
+#jump{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;z-index:15;display:none;width:min(92vw,360px);box-shadow:0 8px 30px rgba(0,0,0,.2)}
+#jump label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+#jump .row{display:flex;gap:8px;align-items:center;margin:8px 0}
+#jump input{font:inherit;font-size:16px;width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:.92}
+</style>
+</head>
+<body>
+<header>
+  <button id="home" title="처음 화면">☰</button>
+  <span class="t">1969 나주나씨대동보</span>
+  <select id="vol" aria-label="권"></select>
+  <button id="two" title="두 쪽 펼쳐 보기">펼침</button>
+  <button id="zin" title="크게">＋</button><button id="zout" title="작게">－</button>
+</header>
+<div id="stage"><div id="spread"></div></div>
+<footer>
+  <button class="nav" id="next">‹ 다음</button>
+  <button id="where">-</button>
+  <button class="nav" id="prev">앞 ›</button>
+</footer>
+<div id="jump">
+  <label>장으로 바로 가기 (책에 찍힌 장 번호)</label>
+  <div class="row"><input id="jn" type="number" inputmode="numeric" min="0"><span>장</span>
+  <select id="jab"><option value="a">앞</option><option value="b">뒤</option></select>
+  <button id="jgo">가기</button></div>
+  <div class="row"><input id="jr" type="range" min="0" value="0" style="width:100%"></div>
+</div>
+<div id="cover"><div class="in">
+  <div class="h">羅州羅氏大同譜</div>
+  <h1>1969년 『나주나씨대동보』 책보기</h1>
+  <p>1969년(己酉) 우리 금성나씨가 펴낸 대동보 11권을 쪽 사진 그대로 넘겨 봅니다. 권을 고르면 그 권 첫 장부터 열립니다.</p>
+  <div class="vols" id="vols"></div>
+  <div class="box">
+    <p><b>보는 법</b></p>
+    <p>· 옛 책이라 <b>왼쪽으로 넘어갑니다</b>. 아래 「‹ 다음」을 누르거나, 화면 왼쪽 끝을 톡 치거나, 손가락을 오른쪽으로 밀면 다음 장입니다.<br>
+    · 가운데 「○권 ○장」을 누르면 장 번호로 바로 갈 수 있습니다. 책 안 「仝 二九」 같은 작은 글씨가 그 장 번호입니다.<br>
+    · 「펼침」은 책처럼 두 쪽을 나란히 놓습니다. 「＋」「－」나 두 손가락으로 크게 볼 수 있습니다.<br>
+    · 보라 테두리가 있는 이름을 누르면 그 이름이 이어지는 장으로 넘어갑니다(차례로 붙이는 중).</p>
+  </div>
+  <p class="src">출처 : 서울대학교 규장각한국학연구원 · 『羅州羅氏大同譜』 11책(청구기호 GR36044) · 쪽 사진은 규장각 원문검색서비스에서 바로 불러옵니다.<br>
+  원문 보기 : <a href="https://kyudb.snu.ac.kr/pf01/rendererImg.do?item_cd=BGP&book_cd=GR36044_00" target="_blank" rel="noopener">규장각 원문검색서비스</a><br>
+  함께 보기 : <a href="najuna1969_1.html">1책 서문·발문·임원록 풀이</a></p>
+  <p class="src">금성나씨호남종친회 · AI 활용 작성 · 최종 검토: 心工 라정호</p>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const 권 = [["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b","095a","095b","096a","096b","097a","097b","098a","098b","099a","099b","100a","100b","101a","101b","102a","102b","103a","103b","104a","104b","105a","105b","106a","106b","107a","107b","108a","108b","109a","109b","110a","110b","111a","111b","112a","112b","999a","999b"],["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b","095a","095b","096a","096b","097a","097b","098a_01","098b","099a","099b","100a","100b","101a","101b","102a","102b","103a","103b","104a","104b","105a","105b","106a","106b","107a","107b","108a","108b","109a","109b","110a","110b","111a","111b","112a","112b","113a","113b","114a","114b","115a","115b","116a","116b","117a","117b","118a","118b","999a","999b"],["000a","000b","001a_01","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b","095a","095b","096a","096b","097a","097b","098a","098b","099a","099b","100a","100b","101a","101b","102a","102b","103a","103b","104a","104b","105a","105b","106a","106b","999a","999b"],["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","999a","999b"],["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b","095a","095b","096a","096b","097a","097b","098a","098b","099a","099b","100a","100b","101a","101b","102a","102b","103a","103b","104a","104b","105a","105b","106a","106b","107a","107b","108a","108b","109a","109b","110a","110b","111a","111b","112a","112b","113a","113b","114a","114b","115a","115b","116a","116b","117a","117b","118a","118b","119a","119b","120a","120b","121a","121b","122a","122b","123a","123b","124a","124b","125a","125b","126a","126b","127a","127b","999a","999b"],["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a_01","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b","095a","095b","096a","096b","097a","097b","098a","098b","099a","099b","100a","100b","101a","101b","102a","102b","103a","103b","104a","104b","105a","105b","106a","106b","107a","107b","108a","108b","109a","109b","110a","110b","111a","111b","112a","112b","113a","113b","114a","114b","999a","999b"],["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b","095a","095b","096a","096b","097a","097b","098a","098b","099a","099b","100a","100b","101a","101b","102a","102b","103a","103b","104a","104b","105a","105b","106a","106b","107a","107b","999a","999b"],["000a","000b","001a_01","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","999a","999b"],["000a","000b","001a_01","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","999a","999b"],["000a","000b","001a","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","090a","090b","091a","091b","092a","092b","093a","093b","094a","094b_01","999a","999b"],["000a","000b","001a_01","001b","002a","002b","003a","003b","004a","004b","005a","005b","006a","006b","007a","007b","008a","008b","009a","009b","010a","010b","011a","011b","012a","012b","013a","013b","014a","014b","015a","015b","016a","016b","017a","017b","018a","018b","019a","019b","020a","020b","021a","021b","022a","022b","023a","023b","024a","024b","025a","025b","026a","026b","027a","027b","028a","028b","029a","029b","030a","030b","031a","031b","032a","032b","033a","033b","034a","034b","035a","035b","036a","036b","037a","037b","038a","038b","039a","039b","040a","040b","041a","041b","042a","042b","043a","043b","044a","044b","045a","045b","046a","046b","047a","047b","048a","048b","049a","049b","050a","050b","051a","051b","052a","052b","053a","053b","054a","054b","055a","055b","056a","056b","057a","057b","058a","058b","059a","059b","060a","060b","061a","061b","062a","062b","063a","063b","064a","064b","065a","065b","066a","066b","067a","067b","068a","068b","069a","069b","070a","070b","071a","071b","072a","072b","073a","073b","074a","074b","075a","075b","076a","076b","077a","077b","078a","078b","079a","079b","080a","080b","081a","081b","082a","082b","083a","083b","084a","084b","085a","085b","086a","086b","087a","087b","088a","088b","089a","089b","999a","999b"]];
+const 이음 = {};
+const KEY = 'naBook1969dd';
+const $ = s => document.querySelector(s);
+const st = {v: 0, i: 0, two: innerWidth > innerHeight && innerWidth >= 900, z: 1};
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({v: st.v, i: st.i, two: st.two})); } catch (e) {} }
+const url = (v, n) => { const f = `GR36044_00_IL_${String(v + 1).padStart(4, '0')}_${n}.jpg`; return `https://kyudb.snu.ac.kr/ImageServlet.do?imgFileNm=${f}&path=/data01/stream/BGP/IMG/GR36044_00/GR36044_00_${String(v + 1).padStart(4, '0')}/${f}`; };
+const 장 = n => parseInt(n.slice(0, 3), 10);
+const 면 = n => n[3];
+function 이름(v, n) { const j = 장(n); if (j === 0) return 면(n) === 'a' ? '표지' : '표지 안'; if (j === 999) return 면(n) === 'a' ? '판권' : '뒤표지'; return `${j}장 ${면(n) === 'a' ? '앞' : '뒤'}`; }
+// 펼침 : 뒤(b) 쪽이 오른쪽, 다음 앞(a) 쪽이 왼쪽 — 책을 펼친 꼴
+function 짝(v, i) {
+  const L = 권[v]; if (!st.two) return [i];
+  if (면(L[i]) === 'b' && L[i + 1] && 면(L[i + 1]) === 'a') return [i, i + 1];
+  if (면(L[i]) === 'a' && i > 0 && 면(L[i - 1]) === 'b') return [i - 1, i];
+  return [i];
+}
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 1600); }
+function 그리기() {
+  const L = 권[st.v]; const 쪽 = 짝(st.v, st.i); const sp = $('#spread'); sp.innerHTML = '';
+  const S = $('#stage'); const W = S.clientWidth, H = S.clientHeight;
+  const 폭 = Math.min(W / 쪽.length, H * 0.58) * st.z;  // 사진 비율 약 0.58
+  for (const k of 쪽) {
+    const n = L[k]; const d = document.createElement('div'); d.className = 'pg'; d.style.width = 폭 + 'px';
+    const im = new Image(); im.alt = `${st.v + 1}권 ${이름(st.v, n)}`; im.draggable = false;
+    const m = document.createElement('div'); m.className = 'msg'; m.textContent = '불러오는 중…'; m.style.minHeight = (폭 / 0.58) + 'px';
+    im.onload = () => m.remove();
+    im.onerror = () => { m.textContent = '규장각 사진을 불러오지 못했습니다. 잠시 뒤 다시 열어 주십시오.'; };
+    im.src = url(st.v, n);
+    const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = `${st.v + 1}권 ${이름(st.v, n)}`;
+    d.append(im, m, lab);
+    for (const x of 이음[`${st.v + 1}-${n}`] || []) {
+      const b = document.createElement('button'); b.className = 'ln'; b.title = x.n ? `${x.n} → ${x.v}권 ${x.p}` : '';
+      Object.assign(b.style, {left: x.x + '%', top: x.y + '%', width: x.w + '%', height: x.h + '%'});
+      b.onclick = e => { e.stopPropagation(); 가기(x.v - 1, x.p, x.n); };
+      d.append(b);
+    }
+    sp.append(d);
+  }
+  $('#where').textContent = `${st.v + 1}권 ${쪽.map(k => 이름(st.v, L[k])).join(' · ')}`;
+  $('#vol').value = st.v; $('#two').style.fontWeight = st.two ? '700' : '400';
+  $('#jr').max = L.length - 1; $('#jr').value = st.i;
+  S.scrollTop = 0; S.scrollLeft = Math.max(0, (S.scrollWidth - W) / 2);
+  // 앞뒤 장 미리 받기
+  [쪽[쪽.length - 1] + 1, 쪽[쪽.length - 1] + 2, 쪽[0] - 1].forEach(k => { if (L[k]) new Image().src = url(st.v, L[k]); });
+  save(); history.replaceState(null, '', `#${st.v + 1}-${L[st.i]}`);
+}
+function 넘김(d) {
+  const L = 권[st.v]; const 쪽 = 짝(st.v, st.i);
+  let i = d > 0 ? 쪽[쪽.length - 1] + 1 : 쪽[0] - 1;
+  if (i >= L.length) { if (st.v < 10) { st.v++; st.i = 0; toast(`${st.v + 1}권으로 넘어갑니다`); 그리기(); } else toast('마지막 장입니다'); return; }
+  if (i < 0) { if (st.v > 0) { st.v--; st.i = 권[st.v].length - 1; toast(`${st.v + 1}권 끝`); 그리기(); } else toast('첫 장입니다'); return; }
+  st.i = i; 그리기();
+}
+function 가기(v, p, n) {
+  // p = '29' (장) 또는 '029a' (쪽 이름)
+  const L = 권[v]; let i = L.indexOf(p);
+  if (i < 0) { const j = parseInt(p, 10); i = L.findIndex(x => 장(x) === j); }
+  if (i < 0) { toast('그 장이 없습니다'); return; }
+  st.v = v; st.i = i; 그리기(); if (n) toast(`${n} → ${v + 1}권 ${이름(v, L[i])}`);
+}
+function 처음(on) { $('#cover').style.display = on ? 'block' : 'none'; }
+// 권 고르기
+권.forEach((L, v) => {
+  const o = document.createElement('option'); o.value = v; o.textContent = `${v + 1}권`; $('#vol').append(o);
+  const b = document.createElement('button'); const 끝 = Math.max(...L.map(장).filter(j => j < 999));
+  b.innerHTML = `<b>${v + 1}권</b><small>${끝}장 · ${L.length}쪽</small>`;
+  b.onclick = () => { st.v = v; st.i = 0; 처음(false); 그리기(); }; $('#vols').append(b);
+});
+$('#vol').onchange = e => { st.v = +e.target.value; st.i = 0; 그리기(); };
+$('#next').onclick = () => 넘김(1); $('#prev').onclick = () => 넘김(-1);
+$('#home').onclick = () => 처음(true);
+$('#two').onclick = () => { st.two = !st.two; 그리기(); };
+$('#zin').onclick = () => { st.z = Math.min(4, st.z * 1.4); 그리기(); };
+$('#zout').onclick = () => { st.z = Math.max(1, st.z / 1.4); 그리기(); };
+$('#where').onclick = () => { const j = $('#jump'); j.style.display = j.style.display === 'block' ? 'none' : 'block'; $('#jn').value = 장(권[st.v][st.i]) % 999; };
+$('#jgo').onclick = () => { const L = 권[st.v]; const n = String($('#jn').value).padStart(3, '0') + $('#jab').value; let i = L.indexOf(n); if (i < 0) i = L.indexOf(n + '_01'); if (i < 0) { toast('그 장이 없습니다'); return; } st.i = i; $('#jump').style.display = 'none'; 그리기(); };
+$('#jr').oninput = e => { st.i = +e.target.value; 그리기(); };
+// 키보드 · 톡 치기 · 밀기 (옛 책 : 왼쪽이 다음)
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') 넘김(1); if (e.key === 'ArrowRight') 넘김(-1); });
+const S = $('#stage'); let t0 = null;
+S.addEventListener('touchstart', e => { t0 = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now()} : null; }, {passive: true});
+S.addEventListener('touchend', e => {
+  if (!t0 || st.z > 1 || (window.visualViewport && visualViewport.scale > 1.05)) return;
+  const c = e.changedTouches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0.t < 700) 넘김(dx > 0 ? 1 : -1);
+});
+S.addEventListener('click', e => {
+  if (e.target.closest('.ln') || st.z > 1) return;
+  const r = S.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  if (x < 0.15) 넘김(1); else if (x > 0.85) 넘김(-1);
+});
+S.addEventListener('dblclick', () => { st.z = st.z > 1 ? 1 : 2.2; 그리기(); });
+addEventListener('resize', () => 그리기());
+// 시작 : 주소 #권-쪽 → 읽던 자리 → 처음 화면
+(() => {
+  const h = decodeURIComponent(location.hash.slice(1)).match(/^(\d+)-(\w+)$/);
+  const s = load(); if (s && typeof s.two === 'boolean') st.two = s.two;
+  if (h && 권[h[1] - 1]) { st.v = h[1] - 1; st.i = Math.max(0, 권[st.v].indexOf(h[2])); 그리기(); return; }
+  if (s && 권[s.v] && 권[s.v][s.i]) { st.v = s.v; st.i = s.i; 그리기(); toast(`읽던 자리 ${st.v + 1}권 ${이름(st.v, 권[st.v][st.i])}`); return; }
+  그리기(); 처음(true);
+})();
+</script>
+</body>
+</html>
